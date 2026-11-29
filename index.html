@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vetrivel Shop | Steam & Normal Ironing Service - Manampoondi</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; background-color: #f8fafc; }
+    .tab-active { background-color: #1e40af; color: white; }
+  </style>
+</head>
+<body class="text-slate-800 pb-20">
+
+  <!-- Header -->
+  <header class="bg-blue-800 text-white p-4 shadow-md sticky top-0 z-30">
+    <div class="max-w-2xl mx-auto flex justify-between items-center">
+      <div>
+        <h1 class="text-xl font-bold tracking-tight">Vetrivel Shop</h1>
+        <p class="text-xs text-blue-200">vetrivel.shop • Manampoondi & 5 km Zone</p>
+      </div>
+      <a href="https://wa.me/917547756140" target="_blank" class="bg-green-500 hover:bg-green-600 text-white text-xs font-semibold px-3 py-2 rounded-lg shadow">
+        WhatsApp: 7547756140
+      </a>
+    </div>
+  </header>
+
+  <!-- Navigation Tabs -->
+  <div class="max-w-2xl mx-auto px-4 mt-4">
+    <div class="grid grid-cols-2 bg-slate-200 p-1 rounded-xl">
+      <button id="btnCustomer" onclick="switchTab('customer')" class="tab-active py-2.5 text-sm font-semibold rounded-lg transition">
+        Customer Booking
+      </button>
+      <button id="btnAdmin" onclick="switchTab('admin')" class="py-2.5 text-sm font-semibold rounded-lg text-slate-700 transition">
+        Shop Owner Admin (<span id="orderCount">0</span>)
+      </button>
+    </div>
+  </div>
+
+  <!-- CUSTOMER VIEW -->
+  <main id="customerView" class="max-w-2xl mx-auto px-4 mt-4 space-y-5">
+
+    <!-- Service Type -->
+    <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
+      <label class="block text-sm font-bold text-slate-700 mb-2">1. Select Ironing Type</label>
+      <div class="grid grid-cols-2 gap-3">
+        <button type="button" id="typeNormal" onclick="setServiceType('normal')" class="border-2 border-blue-700 bg-blue-50 text-blue-900 p-3 rounded-xl text-left">
+          <div class="font-bold text-sm">Normal Iron</div>
+          <div class="text-xs text-slate-600">Standard Electric Press</div>
+        </button>
+        <button type="button" id="typeSteam" onclick="setServiceType('steam')" class="border-2 border-slate-200 bg-white text-slate-700 p-3 rounded-xl text-left">
+          <div class="font-bold text-sm">Steam Iron</div>
+          <div class="text-xs text-slate-600">Fabric-Safe Steam Press</div>
+        </button>
+      </div>
+    </div>
+
+    <!-- Price List & Item Selector -->
+    <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
+      <div class="flex justify-between items-center mb-3">
+        <label class="text-sm font-bold text-slate-700">2. Select Clothes</label>
+        <span id="modeLabel" class="text-xs font-semibold bg-blue-100 text-blue-800 px-2 py-0.5 rounded">Normal Rates</span>
+      </div>
+      <div id="itemsContainer" class="space-y-3"></div>
+      <div class="mt-4 pt-3 border-t border-slate-100 flex justify-between items-center">
+        <span class="text-sm font-semibold text-slate-600">Total Clothes: <strong id="totalQty">0</strong></span>
+        <span class="text-lg font-bold text-blue-800">Total: ₹<span id="totalPrice">0</span></span>
+      </div>
+    </div>
+
+    <!-- Pickup & Delivery GPS Location -->
+    <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 space-y-3">
+      <div class="flex justify-between items-center">
+        <label class="text-sm font-bold text-slate-700">3. Pickup & Delivery Location</label>
+        <span id="zoneBadge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">
+          Manampoondi 5 km Check
+        </span>
+      </div>
+
+      <button type="button" onclick="detectGPS()" class="w-full bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-300 font-semibold py-2.5 rounded-lg text-sm flex items-center justify-center gap-2">
+        📍 Use My Current GPS Location
+      </button>
+
+      <!-- Editable GPS Coordinates -->
+      <div class="bg-slate-50 p-3 rounded-lg border border-slate-200 space-y-2">
+        <div class="flex justify-between items-center">
+          <span class="text-xs font-semibold text-slate-600">GPS Coordinates (Editable)</span>
+          <a id="mapPreviewLink" href="https://maps.google.com/?q=11.9840,79.3180" target="_blank" class="text-xs text-blue-700 underline font-medium">
+            View on Google Maps ↗
+          </a>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="text-[11px] text-slate-500">Latitude</label>
+            <input type="text" id="latInput" value="11.9840" oninput="updateCoords()" class="w-full text-xs p-2 border rounded bg-white" />
+          </div>
+          <div>
+            <label class="text-[11px] text-slate-500">Longitude</label>
+            <input type="text" id="lngInput" value="79.3180" oninput="updateCoords()" class="w-full text-xs p-2 border rounded bg-white" />
+          </div>
+        </div>
+      </div>
+
+      <div class="space-y-2">
+        <input type="text" id="custName" placeholder="Your Name *" class="w-full p-2.5 text-sm border rounded-lg" />
+        <input type="tel" id="custPhone" placeholder="Mobile / WhatsApp Number *" class="w-full p-2.5 text-sm border rounded-lg" />
+        <textarea id="custAddress" rows="2" placeholder="Door No, Street Name, Landmark (Manampoondi Taluk) *" class="w-full p-2.5 text-sm border rounded-lg"></textarea>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Pickup Slot</label>
+          <select id="pickupSlot" class="w-full p-2 text-xs border rounded-lg bg-white">
+            <option>Morning (8:00 AM - 10:00 AM)</option>
+            <option>Afternoon (12:00 PM - 2:00 PM)</option>
+            <option>Evening (5:00 PM - 7:30 PM)</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Delivery Slot</label>
+          <select id="deliverySlot" class="w-full p-2 text-xs border rounded-lg bg-white">
+            <option>Same Day Evening (6:00 PM - 8:30 PM)</option>
+            <option>Next Day Morning (8:00 AM - 10:00 AM)</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Submit Button -->
+    <button type="button" onclick="placeOrder()" class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-3.5 rounded-xl shadow-lg text-base">
+      Confirm & Send Order on WhatsApp
+    </button>
+  </main>
+
+  <!-- ADMIN VIEW -->
+  <section id="adminView" class="hidden max-w-2xl mx-auto px-4 mt-4 space-y-4">
+    <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 flex justify-between items-center">
+      <div>
+        <h2 class="font-bold text-slate-800">Vetrivel Shop Orders</h2>
+        <p class="text-xs text-slate-500">Manage pickups, edit GPS & navigate</p>
+      </div>
+      <button onclick="clearAllOrders()" class="text-xs text-red-600 underline">Clear Demo</button>
+    </div>
+
+    <div id="ordersList" class="space-y-3"></div>
+  </section>
+
+  <!-- Edit Location Modal for Admin -->
+  <div id="editModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-xl max-w-md w-full p-4 space-y-3">
+      <h3 class="font-bold text-base">Edit Pickup / Delivery Location</h3>
+      <input type="hidden" id="editOrderId" />
+      <div>
+        <label class="text-xs font-semibold text-slate-600">Address / Landmark</label>
+        <textarea id="editAddressInput" rows="2" class="w-full p-2 text-sm border rounded-lg mt-1"></textarea>
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <div>
+          <label class="text-xs font-semibold text-slate-600">Latitude</label>
+          <input type="text" id="editLatInput" class="w-full p-2 text-xs border rounded-lg mt-1" />
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-slate-600">Longitude</label>
+          <input type="text" id="editLngInput" class="w-full p-2 text-xs border rounded-lg mt-1" />
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeEditModal()" class="px-4 py-2 text-xs font-semibold bg-slate-200 rounded-lg">Cancel</button>
+        <button onclick="saveEditedLocation()" class="px-4 py-2 text-xs font-semibold bg-blue-700 text-white rounded-lg">Save Location</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SHOP_WHATSAPP = "917547756140";
+    const MANAMPOONDI_CENTER = { lat: 11.9840, lng: 79.3180 };
+
+    const CATALOG = [
+      { id: "shirt", name: "Shirt / T-Shirt", normal: 10, steam: 15 },
+      { id: "pant", name: "Pant / Jeans", normal: 12, steam: 18 },
+      { id: "saree", name: "Saree / Kurti", normal: 25, steam: 40 },
+      { id: "kids", name: "Kids Wear", normal: 8, steam: 12 }
+    ];
+
+    let serviceType = "normal";
+    let cart = { shirt: 0, pant: 0, saree: 0, kids: 0 };
+    let orders = JSON.parse(localStorage.getItem("vetrivel_orders") || "[]");
+
+    function renderCatalog() {
+      const container = document.getElementById("itemsContainer");
+      container.innerHTML = "";
+      let totalQty = 0;
+      let totalPrice = 0;
+
+      CATALOG.forEach(item => {
+        const rate = serviceType === "normal" ? item.normal : item.steam;
+        const qty = cart[item.id] || 0;
+        totalQty += qty;
+        totalPrice += qty * rate;
+
+        container.innerHTML += `
+          <div class="flex justify-between items-center bg-slate-50 p-3 rounded-lg border border-slate-200">
+            <div>
+              <div class="font-semibold text-sm">${item.name}</div>
+              <div class="text-xs text-slate-500">₹${rate} / piece</div>
+            </div>
+            <div class="flex items-center gap-3">
+              <button type="button" onclick="updateQty('${item.id}', -1)" class="w-8 h-8 rounded-full bg-white border font-bold text-slate-700">-</button>
+              <span class="w-5 text-center font-bold text-sm">${qty}</span>
+              <button type="button" onclick="updateQty('${item.id}', 1)" class="w-8 h-8 rounded-full bg-blue-700 text-white font-bold">+</button>
+            </div>
+          </div>
+        `;
+      });
+
+      document.getElementById("totalQty").innerText = totalQty;
+      document.getElementById("totalPrice").innerText = totalPrice;
+      document.getElementById("modeLabel").innerText = serviceType === "normal" ? "Normal Rates" : "Steam Rates";
+    }
+
+    function setServiceType(type) {
+      serviceType = type;
+      document.getElementById("typeNormal").className = type === "normal"
+        ? "border-2 border-blue-700 bg-blue-50 text-blue-900 p-3 rounded-xl text-left"
+        : "border-2 border-slate-200 bg-white text-slate-700 p-3 rounded-xl text-left";
+      document.getElementById("typeSteam").className = type === "steam"
+        ? "border-2 border-blue-700 bg-blue-50 text-blue-900 p-3 rounded-xl text-left"
+        : "border-2 border-slate-200 bg-white text-slate-700 p-3 rounded-xl text-left";
+      renderCatalog();
+    }
+
+    function updateQty(id, delta) {
+      cart[id] = Math.max(0, (cart[id] || 0) + delta);
+      renderCatalog();
+    }
+
+    function getDistanceKm(lat1, lon1, lat2, lon2) {
+      const R = 6371;
+      const dLat = (lat2 - lat1) * Math.PI / 180;
+      const dLon = (lon2 - lon1) * Math.PI / 180;
+      const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+                Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+                Math.sin(dLon / 2) * Math.sin(dLon / 2);
+      return R * (2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
+    }
+
+    function updateCoords() {
+      const lat = parseFloat(document.getElementById("latInput").value);
+      const lng = parseFloat(document.getElementById("lngInput").value);
+      const badge = document.getElementById("zoneBadge");
+      const link = document.getElementById("mapPreviewLink");
+
+      if (!isNaN(lat) && !isNaN(lng)) {
+        link.href = `https://maps.google.com/?q=${lat},${lng}`;
+        const dist = getDistanceKm(MANAMPOONDI_CENTER.lat, MANAMPOONDI_CENTER.lng, lat, lng);
+        if (dist <= 5) {
+          badge.className = "text-xs font-semibold px-2.5 py-1 rounded-full bg-green-100 text-green-800";
+          badge.innerText = `✓ Within 5 km (${dist.toFixed(1)} km)`;
+        } else {
+          badge.className = "text-xs font-semibold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800";
+          badge.innerText = `⚠ Outside 5 km (${dist.toFixed(1)} km)`;
+        }
+      }
+    }
+
+    function detectGPS() {
+      if (!navigator.geolocation) {
+        alert("GPS not supported on this browser. Please enter coordinates or address manually.");
+        return;
+      }
+      navigator.geolocation.getCurrentPosition(
+        pos => {
+          document.getElementById("latInput").value = pos.coords.latitude.toFixed(6);
+          document.getElementById("lngInput").value = pos.coords.longitude.toFixed(6);
+          updateCoords();
+        },
+        () => alert("Unable to fetch GPS. Please allow location access or type address manually.")
+      );
+    }
+
+    function placeOrder() {
+      const name = document.getElementById("custName").value.trim();
+      const phone = document.getElementById("custPhone").value.trim();
+      const address = document.getElementById("custAddress").value.trim();
+      const lat = document.getElementById("latInput").value.trim();
+      const lng = document.getElementById("lngInput").value.trim();
+      const pickupSlot = document.getElementById("pickupSlot").value;
+      const deliverySlot = document.getElementById("deliverySlot").value;
+
+      const selectedItems = CATALOG.filter(i => cart[i.id] > 0).map(i => {
+        const rate = serviceType === "normal" ? i.normal : i.steam;
+        return `${i.name} x${cart[i.id]} (₹${cart[i.id] * rate})`;
+      });
+
+      if (selectedItems.length === 0) {
+        alert("Please select at least 1 cloth item.");
+        return;
+      }
+      if (!name || !phone || !address) {
+        alert("Please fill Name, Phone Number, and Address.");
+        return;
+      }
+
+      const totalAmount = document.getElementById("totalPrice").innerText;
+      const orderId = "VS" + Math.floor(1000 + Math.random() * 9000);
+      const mapUrl = `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`;
+
+      const newOrder = {
+        id: orderId,
+        name,
+        phone,
+        address,
+        lat,
+        lng,
+        serviceType: serviceType.toUpperCase(),
+        items: selectedItems.join(", "),
+        total: totalAmount,
+        pickupSlot,
+        deliverySlot,
+        status: "Pickup Pending"
+      };
+
+      orders.unshift(newOrder);
+      localStorage.setItem("vetrivel_orders", JSON.stringify(orders));
+      renderOrders();
+
+      const msg = `*New Ironing Order - Vetrivel Shop*%0A` +
+        `*Order ID:* ${orderId}%0A` +
+        `*Customer:* ${name} (${phone})%0A` +
+        `*Type:* ${serviceType.toUpperCase()}%0A` +
+        `*Clothes:* ${selectedItems.join(", ")}%0A` +
+        `*Total:* ₹${totalAmount}%0A` +
+        `*Pickup:* ${pickupSlot}%0A` +
+        `*Delivery:* ${deliverySlot}%0A` +
+        `*Address:* ${address}%0A` +
+        `*GPS Map:* ${mapUrl}`;
+
+      window.open(`https://wa.me/${SHOP_WHATSAPP}?text=${msg}`, "_blank");
+    }
+
+    function renderOrders() {
+      document.getElementById("orderCount").innerText = orders.length;
+      const list = document.getElementById("ordersList");
+      if (orders.length === 0) {
+        list.innerHTML = `<div class="bg-white p-6 rounded-xl text-center text-sm text-slate-500 border">No orders yet. Book an order from Customer tab to test!</div>`;
+        return;
+      }
+
+      list.innerHTML = orders.map(o => `
+        <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 space-y-2">
+          <div class="flex justify-between items-start">
+            <div>
+              <span class="text-xs font-bold bg-blue-100 text-blue-800 px-2 py-0.5 rounded">${o.id}</span>
+              <h3 class="font-bold text-sm mt-1">${o.name} (${o.phone})</h3>
+            </div>
+            <select onchange="updateStatus('${o.id}', this.value)" class="text-xs font-semibold border rounded-lg p-1.5 bg-slate-50">
+              <option ${o.status === 'Pickup Pending' ? 'selected' : ''}>Pickup Pending</option>
+              <option ${o.status === 'Picked Up' ? 'selected' : ''}>Picked Up</option>
+              <option ${o.status === 'Ironing Done' ? 'selected' : ''}>Ironing Done</option>
+              <option ${o.status === 'Delivered' ? 'selected' : ''}>Delivered</option>
+            </select>
+          </div>
+          <p class="text-xs text-slate-600"><strong>Items (${o.serviceType}):</strong> ${o.items} — <strong>₹${o.total}</strong></p>
+          <p class="text-xs text-slate-600"><strong>Address:</strong> ${o.address}</p>
+          <p class="text-[11px] text-slate-500">GPS: ${o.lat}, ${o.lng} | Pickup: ${o.pickupSlot}</p>
+          <div class="flex flex-wrap gap-2 pt-2">
+            <a href="https://www.google.com/maps/dir/?api=1&destination=${o.lat},${o.lng}" target="_blank" class="bg-blue-700 text-white text-xs font-semibold px-3 py-1.5 rounded-lg">
+              🧭 Navigate (Maps)
+            </a>
+            <button onclick="openEditModal('${o.id}')" class="bg-slate-200 text-slate-800 text-xs font-semibold px-3 py-1.5 rounded-lg">
+              ✏️ Edit GPS / Address
+            </button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function updateStatus(id, status) {
+      orders = orders.map(o => o.id === id ? { ...o, status } : o);
+      localStorage.setItem("vetrivel_orders", JSON.stringify(orders));
+    }
+
+    function openEditModal(id) {
+      const order = orders.find(o => o.id === id);
+      if (!order) return;
+      document.getElementById("editOrderId").value = order.id;
+      document.getElementById("editAddressInput").value = order.address;
+      document.getElementById("editLatInput").value = order.lat;
+      document.getElementById("editLngInput").value = order.lng;
+      document.getElementById("editModal").classList.remove("hidden");
+    }
+
+    function closeEditModal() {
+      document.getElementById("editModal").classList.add("hidden");
+    }
+
+    function saveEditedLocation() {
+      const id = document.getElementById("editOrderId").value;
+      const address = document.getElementById("editAddressInput").value.trim();
+      const lat = document.getElementById("editLatInput").value.trim();
+      const lng = document.getElementById("editLngInput").value.trim();
+
+      orders = orders.map(o => o.id === id ? { ...o, address, lat, lng } : o);
+      localStorage.setItem("vetrivel_orders", JSON.stringify(orders));
+      renderOrders();
+      closeEditModal();
+    }
+
+    function clearAllOrders() {
+      if (confirm("Clear all orders?")) {
+        orders = [];
+        localStorage.removeItem("vetrivel_orders");
+        renderOrders();
+      }
+    }
+
+    function switchTab(tab) {
+      document.getElementById("customerView").classList.toggle("hidden", tab !== "customer");
+      document.getElementById("adminView").classList.toggle("hidden", tab !== "admin");
+      document.getElementById("btnCustomer").className = tab === "customer"
+        ? "tab-active py-2.5 text-sm font-semibold rounded-lg transition"
+        : "py-2.5 text-sm font-semibold rounded-lg text-slate-700 transition";
+      document.getElementById("btnAdmin").className = tab === "admin"
+        ? "tab-active py-2.5 text-sm font-semibold rounded-lg transition"
+        : "py-2.5 text-sm font-semibold rounded-lg text-slate-700 transition";
+    }
+
+    renderCatalog();
+    updateCoords();
+    renderOrders();
+  </script>
+</body>
+</html>
